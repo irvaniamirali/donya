@@ -1,9 +1,9 @@
 # Build and Development
 
 CMake/Ninja build the Qt application. vcpkg Manifest Mode pins and installs
-FFmpeg, spdlog, and Catch2; Qt remains the official Qt SDK installation. The
+FFmpeg, TagLib, spdlog, and Catch2; Qt remains the official Qt SDK installation. The
 Qt 6.12.1 installation must include Core, Gui, Widgets, WebEngineCore,
-WebEngineWidgets, WebChannel, and Multimedia. The FFmpeg dependency uses the
+WebEngineWidgets, WebChannel, Multimedia, and Sql. The FFmpeg dependency uses the
 `arm64-osx-dynamic` community triplet from the same vcpkg checkout so FFmpeg is
 dynamically linked for the LGPL-oriented build.
 
@@ -70,5 +70,6 @@ registry baseline. The dynamic triplet must be enabled through vcpkg's
 community-triplet overlay. Qt package discovery uses `CMAKE_PREFIX_PATH`; no
 Qt modules are obtained through vcpkg. FFmpeg is discovered through the
 vcpkg-provided pkg-config metadata, avoiding collisions with Qt's similarly
-named FFmpeg finder. The app target embeds every built frontend asset as Qt
-resources, including hashed JavaScript/CSS files.
+named FFmpeg finder. TagLib is discovered as a vcpkg pkg-config dependency.
+The app target embeds every built frontend asset as Qt resources, including
+hashed JavaScript/CSS files.

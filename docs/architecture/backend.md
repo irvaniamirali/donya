@@ -21,18 +21,25 @@ The C++20/Qt 6 backend owns application logic and native resources.
   Qt Multimedia's QIODevice pull interface.
 - `AudioOutput`: device capability selection and QAudioSink lifecycle.
 
+## M3 implementation
+
+- `MetadataService`: asynchronous metadata extraction request and event facade.
+- `MetadataWorker`: owns the dedicated database thread and coordinates
+  TagLib, artwork storage, and repository persistence.
+- `MetadataExtractor`: content-detected TagLib parsing and normalized metadata.
+- `DatabaseManager` / `MigrationRunner`: unique thread-owned QSQLITE connection,
+  configuration, integrity checking, and atomic versioned upgrades.
+- `TrackRepository`: transactional, path-idempotent track and relationship
+  persistence.
+- `ArtworkStore`: image validation, SHA-256 deduplication, and atomic files.
+
 The bridge is the only frontend-facing application object. The service layer has no WebEngine or React dependency.
 
 ## Future services
 
 - `LibraryService`: directory selection and reconciliation.
 - `ScanService`: background scanning and file discovery.
-- `MetadataService`: TagLib metadata extraction and updates.
-- `ArtworkService`: artwork extraction, storage, and cache lookup.
 - `PlaybackService`: queue and playback state coordination.
-- `LibraryService`: directory selection and reconciliation.
-- `DatabaseService`: migrations and persistence.
-- `BridgeService`: WebChannel request/event translation.
 
 ## Dependency direction
 

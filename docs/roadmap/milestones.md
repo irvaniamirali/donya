@@ -26,6 +26,10 @@
 - SQLite migrations and indexed schema.
 - TagLib metadata extraction and artwork storage.
 - **Acceptance:** Interrupted and repeated operations remain consistent.
+- **Implementation:** Metadata worker, version-1 schema, TagLib extraction for
+  FLAC/MP3/WAV/MP4 (AAC/ALAC)/Ogg Vorbis, validated content-addressed artwork,
+  and migration/repository tests are implemented. Directory scanning and
+  search remain M4.
 
 ## M4 — Music Library
 

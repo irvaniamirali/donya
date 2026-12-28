@@ -12,9 +12,11 @@ flowchart LR
     AUDIO_SERVICE --> ENGINE[AudioEngine]
     ENGINE --> AUDIO[FFmpeg decoder + Qt Multimedia output]
     SYS --> LOG[spdlog]
+    WC --> META_SERVICE[MetadataService]
+    META_SERVICE --> META_THREAD[TagLib worker + QSQLITE]
+    META_THREAD --> DB[(SQLite)]
+    META_THREAD --> ART[Managed artwork files]
     WE --> ASSETS[Bundled qrc frontend assets]
-    APP -. future M3 .-> DB[(SQLite)]
-    APP -. future M3 .-> META[TagLib]
 ```
 
 The frontend is served by Vite at `127.0.0.1:5173` in an explicitly enabled development build. Production builds load the generated Vite assets from Qt resources and do not require a web server.
@@ -37,8 +39,9 @@ The domain model consists of tracks, albums, artists, playlists, queues, playbac
 
 ### Infrastructure
 M1 infrastructure includes Qt WebEngine/WebChannel, Qt resources, and spdlog.
-M2 adds vcpkg FFmpeg and Qt Multimedia output. TagLib and SQLite remain future
-milestone dependencies.
+M2 adds vcpkg FFmpeg and Qt Multimedia output. M3 adds TagLib extraction,
+Qt SQL/SQLite persistence, and validated managed artwork. The frontend remains
+outside the metadata and database implementation details.
 
 ## Startup and shutdown
 

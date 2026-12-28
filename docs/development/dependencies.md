@@ -6,10 +6,11 @@ Node dependencies support the React frontend. Dependency lockfiles should be com
 
 The vcpkg manifest pins its builtin registry to
 `d7d5eee2611cd25a114e65ac4d148738f206be81` and declares `spdlog`, `catch2`,
-and FFmpeg 9.1 with only `avcodec`, `avformat`, and `swresample` enabled.
+`taglib`, and FFmpeg 9.1 with only `avcodec`, `avformat`, and `swresample`
+enabled.
 FFmpeg is dynamically linked through the `arm64-osx-dynamic` community triplet;
 the port build reported LGPL 2.1-or-later and used no GPL or nonfree features.
-Qt 6.12.1, including matching WebEngine/WebChannel/Multimedia components, is
+Qt 6.12.1, including matching WebEngine/WebChannel/Multimedia/Sql components, is
 installed through Qt's official distribution mechanism and is not supplied by
 vcpkg. `frontend/package-lock.json` records the frontend toolchain and UI
 dependencies.
@@ -28,7 +29,7 @@ The following items require product/distribution verification:
 - **Qt and Qt WebEngine:** Qt licensing and proprietary/open-source obligations depend on the selected edition, usage, redistribution, and linking model.
 - **Chromium through Qt WebEngine:** Chromium and bundled third-party notices must be retained and distributed as required by each component's license.
 - **FFmpeg:** LGPL or GPL implications depend on the selected build configuration, dynamic/static linking, codec inclusion, and distribution method.
-- **TagLib:** Verify the exact upstream license for the selected version and distribution model.
+- **TagLib:** The pinned vcpkg port is TagLib 2.3.1, licensed `LGPL-2.1-only OR MPL-1.1`; select and satisfy the applicable obligations for the distribution model.
 - **SQLite:** The SQLite public-domain status is generally recognized, but bundled source and third-party wrappers should still be reviewed and notices preserved.
 - **spdlog:** Verify the selected version's MIT license and retain notices.
 - **Catch2:** Verify the selected version's license and retain test dependency notices.

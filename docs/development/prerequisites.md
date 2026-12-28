@@ -9,6 +9,7 @@ The observed M1 development environment is Apple Silicon macOS with Apple Clang 
 - A C++20 compiler
 - Qt 6.12 with Core, Gui, Widgets, WebEngineCore, WebEngineWidgets, WebChannel, and Multimedia
 - vcpkg with manifest mode
+- TagLib from the pinned vcpkg manifest; Qt SQL's QSQLITE driver from the Qt SDK
 - Python 3.10 or later available as `python3` for the pinned vcpkg Meson build tool
 - Node.js for the React and TypeScript frontend
 - Git

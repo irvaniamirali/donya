@@ -18,6 +18,7 @@ find_package(Qt6 6.12 REQUIRED COMPONENTS
     WebEngineWidgets
     WebChannel
     Multimedia
+    Sql
 )
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET
@@ -39,8 +40,7 @@ if(NOT EXISTS "${DONYA_FRONTEND_DIR}/node_modules/.bin/vite")
     )
 endif()
 
-set(DONYA_FRONTEND_QRC "${CMAKE_CURRENT_BINARY_DIR}/frontend_assets.qrc"
-        src/audio/audio_engine.cpp)
+set(DONYA_FRONTEND_QRC "${CMAKE_CURRENT_BINARY_DIR}/frontend_assets.qrc")
 add_custom_target(frontend_build
     COMMAND npm run build
     COMMAND "${CMAKE_COMMAND}"
@@ -98,6 +98,34 @@ target_link_libraries(donya_audio
     PRIVATE PkgConfig::FFMPEG spdlog::spdlog
 )
 
+pkg_check_modules(TAGLIB REQUIRED IMPORTED_TARGET taglib)
+add_library(donya_metadata STATIC
+    include/donya/metadata/artwork_store.h
+    include/donya/metadata/database_manager.h
+    include/donya/metadata/metadata_extractor.h
+    include/donya/metadata/metadata_types.h
+    include/donya/metadata/track_repository.h
+    include/donya/services/metadata_service.h
+    src/metadata/migration_catalog.h
+    src/services/metadata_worker.h
+    src/metadata/artwork_store.cpp
+    src/metadata/database_manager.cpp
+    src/metadata/metadata_extractor.cpp
+    src/metadata/metadata_types.cpp
+    src/metadata/migration_catalog.cpp
+    src/metadata/track_repository.cpp
+    src/services/metadata_service.cpp
+    src/services/metadata_worker.cpp
+)
+target_include_directories(donya_metadata PUBLIC include)
+target_link_libraries(donya_metadata
+    PUBLIC Qt6::Core Qt6::Gui Qt6::Sql
+    PRIVATE PkgConfig::TAGLIB spdlog::spdlog
+)
+if(CMAKE_CXX_COMPILER_ID MATCHES "AppleClang|Clang|GNU")
+    target_compile_options(donya_metadata PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
 qt_add_executable(Donya
     include/donya/application/main_window.h
     include/donya/bridge/web_channel_bridge.h
@@ -129,6 +157,7 @@ target_link_libraries(Donya PRIVATE
     Qt6::WebEngineWidgets
     Qt6::WebChannel
     donya_audio
+    donya_metadata
     spdlog::spdlog
 )
 target_compile_definitions(Donya PRIVATE
@@ -170,6 +199,22 @@ if(BUILD_TESTING AND DONYA_BUILD_TESTS)
         Qt6::Core
     )
     catch_discover_tests(donya_protocol_tests)
+
+    add_executable(donya_metadata_tests
+        tests/metadata/metadata_test_main.cpp
+        tests/metadata/metadata_tests.cpp
+    )
+    target_compile_definitions(donya_metadata_tests PRIVATE
+        DONYA_METADATA_FIXTURE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/tests/metadata/fixtures\"
+    )
+    target_link_libraries(donya_metadata_tests PRIVATE
+        Catch2::Catch2
+        donya_metadata
+    )
+    if(CMAKE_CXX_COMPILER_ID MATCHES "AppleClang|Clang|GNU")
+        target_compile_options(donya_metadata_tests PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    catch_discover_tests(donya_metadata_tests)
 
     add_executable(donya_audio_tests tests/audio/audio_tests.cpp)
     target_compile_definitions(donya_audio_tests PRIVATE

@@ -1,5 +1,7 @@
 #include "donya/bridge/web_channel_bridge.h"
 
+#include "donya/metadata/metadata_types.h"
+
 #include <QJsonObject>
 #include <QJsonValue>
 #include <QTimer>
@@ -22,6 +24,9 @@ WebChannelBridge::WebChannelBridge(bool developmentMode, QObject* parent)
 {
     connect(&audioService_, &services::AudioService::eventPublished,
         this, &WebChannelBridge::publishEvent);
+    connect(&metadataService_, &services::MetadataService::eventPublished,
+        this, &WebChannelBridge::publishEvent);
+    metadataService_.start();
 }
 
 void WebChannelBridge::resetFrontendSession()
@@ -74,6 +79,27 @@ void WebChannelBridge::sendMessage(const QString& serializedRequest)
                 {QStringLiteral("sessionId"), sessionId}
             });
         });
+        return;
+    }
+
+    if (request.method == QStringLiteral("metadata.extract")) {
+        const QJsonValue pathValue = request.payload.value(QStringLiteral("filePath"));
+        if (!pathValue.isString()) {
+            emit messageToFrontend(errorResponse(request.requestId, invalidArgument(
+                QStringLiteral("filePath must be an absolute local path."))));
+            return;
+        }
+        if (const auto error = metadataService_.extract(
+                request.requestId, pathValue.toString())) {
+            emit messageToFrontend(errorResponse(request.requestId, {
+                donya::metadata::metadataErrorCodeName(error->code),
+                error->message
+            }));
+            return;
+        }
+        emit messageToFrontend(successResponse(request.requestId, {
+            {QStringLiteral("accepted"), true}
+        }));
         return;
     }
 

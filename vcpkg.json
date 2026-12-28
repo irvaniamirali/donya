@@ -12,6 +12,7 @@
         "swresample"
       ]
     },
+    "taglib",
     "spdlog"
   ]
 }

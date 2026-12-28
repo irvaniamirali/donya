@@ -2,7 +2,8 @@
 
 This documentation records the target architecture and current implementation.
 M1 establishes the Qt desktop host, React frontend, and WebChannel bridge. M2
-implements native FFmpeg decoding and Qt Multimedia playback; later milestone
+implements native FFmpeg decoding and Qt Multimedia playback. M3 implements
+metadata extraction, SQLite persistence, and managed artwork; later milestone
 functionality is not implemented unless stated explicitly.
 
 ## Product

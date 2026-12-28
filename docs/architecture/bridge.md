@@ -1,6 +1,6 @@
 # Qt WebChannel Bridge
 
-Qt WebChannel is the only supported JavaScript/native boundary. One page-owned `WebChannelBridge` object is registered as `donyaBridge`; JavaScript sends JSON strings through its `sendMessage` slot and receives JSON from its `messageToFrontend` signal. The bridge validates messages before dispatching to `SystemService`.
+Qt WebChannel is the only supported JavaScript/native boundary. One page-owned `WebChannelBridge` object is registered as `donyaBridge`; JavaScript sends JSON strings through its `sendMessage` slot and receives JSON from its `messageToFrontend` signal. The bridge validates messages before dispatching to application services.
 
 ```mermaid
 sequenceDiagram
@@ -8,11 +8,14 @@ sequenceDiagram
     participant Q as Qt WebChannel
     participant B as WebChannelBridge
     participant S as SystemService
+    participant M as MetadataService
     R->>Q: sendMessage(request JSON)
     Q->>B: queued QObject slot
     B->>B: Validate version, id, type, method, payload
-    B->>S: Dispatch supported system method
+    B->>S: Dispatch system method
     S-->>B: Payload or stable error
+    B->>M: Queue metadata.extract
+    M-->>B: Accepted response and later metadata events
     B-->>Q: messageToFrontend(response JSON)
     Q-->>R: Correlated response
     B-->>Q: Event JSON after frontendReady
@@ -76,8 +79,12 @@ All requests require an object payload and a request ID of 1–128 characters. M
 - `system.getInfo`: returns application, build, protocol, Qt, and build-mode versions.
 - `system.getCapabilities`: returns only the implemented system methods and events.
 - `system.frontendReady`: internal handshake carrying a per-page session ID; it is not advertised as an application capability.
+- `metadata.extract`: accepts an absolute local `filePath` and immediately returns `{ "accepted": true }`; extraction and persistence run asynchronously.
 - `system.statusChanged`: reports the current frontend session ready.
 - `system.notification`: confirms native-to-frontend event delivery.
+- `metadata.databaseStatus`: reports worker database readiness and a stable error code on failure.
+- `metadata.completed`: returns `requestId`, persisted `trackId`, metadata `status`, and artwork warning count.
+- `metadata.error`: returns `requestId`, a stable error `code`, and a user-safe `message` for deferred failures.
 
 The frontend creates a cryptographically random session ID and unique request IDs. Responses resolve or reject the matching promise. Requests made before connection fail with `BRIDGE_NOT_READY`; unanswered requests fail after five seconds with `REQUEST_TIMEOUT`. Late responses and events from a different session are ignored.
 
@@ -87,6 +94,6 @@ Error codes used in version 1 include `INVALID_REQUEST`, `INVALID_JSON`, `UNSUPP
 
 ## Lifecycle and threading
 
-The page owns the WebChannel and registered bridge object. Page load start clears the old session; a page reload creates a new JavaScript client, handshake, and session. Bridge slots execute on the Qt object thread and only perform bounded JSON validation and system information queries. Future long-running operations must use asynchronous services and must not block WebEngine's UI thread.
+The page owns the WebChannel and registered bridge object. Page load start clears the old session; a page reload creates a new JavaScript client, handshake, and session. Bridge slots execute on the Qt object thread and perform bounded JSON validation. Metadata requests are queued to the dedicated metadata/database worker; the bridge does not wait for parsing, artwork I/O, or SQL operations.
 
 The bridge version is shared by the native protocol code and TypeScript types. Breaking changes require a protocol version update or an explicit compatibility adapter.

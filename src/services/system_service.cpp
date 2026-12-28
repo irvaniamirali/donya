@@ -59,7 +59,8 @@ ServiceResult SystemService::handle(const bridge::Request& request) const
                     QStringLiteral("audio.stop"),
                     QStringLiteral("audio.seek"),
                     QStringLiteral("audio.setVolume"),
-                    QStringLiteral("audio.getState")
+                    QStringLiteral("audio.getState"),
+                    QStringLiteral("metadata.extract")
                 }},
                 {QStringLiteral("events"), QJsonArray{
                     QStringLiteral("system.statusChanged"),
@@ -67,7 +68,10 @@ ServiceResult SystemService::handle(const bridge::Request& request) const
                     QStringLiteral("audio.stateChanged"),
                     QStringLiteral("audio.positionChanged"),
                     QStringLiteral("audio.durationChanged"),
-                    QStringLiteral("audio.error")
+                    QStringLiteral("audio.error"),
+                    QStringLiteral("metadata.databaseStatus"),
+                    QStringLiteral("metadata.completed"),
+                    QStringLiteral("metadata.error")
                 }}
             },
             std::nullopt

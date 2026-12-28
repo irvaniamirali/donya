@@ -38,7 +38,12 @@ The native tests cover versioned request parsing, malformed messages, required
 fields, unsupported versions, response/event serialization, request-ID
 preservation, system information, advertised capabilities, PCM ring boundaries
 and concurrency, and generated WAV/FLAC/MP3/AAC/ALAC/Ogg decoding with resampled
-PCM output. Frontend tests cover not-ready behavior, handshake, response
+PCM output. M3 tests use generated tagged FLAC/MP3/WAV/AAC/ALAC/Ogg fixtures
+and temporary databases/artwork directories. They exercise QSQLITE settings
+and runtime features, migration replay/rollback/upgrade/future-version refusal,
+transactional repository upserts and relationships, Unicode extraction,
+read-only source handling, artwork validation/deduplication/hash checks, and
+the asynchronous metadata worker lifecycle. Frontend tests cover not-ready behavior, handshake, response
 correlation, structured errors, timeouts, protocol mismatch, event
 delivery/session filtering, and connection cleanup.
 
@@ -52,5 +57,7 @@ Playback through an actual system audio device is a manual integration check:
 load a supported local fixture, exercise play/pause/resume/seek/volume/stop,
 switch files, and verify device errors and clean shutdown. The current frontend
 does not add playback controls; M2 exposes the native service through the
-existing WebChannel protocol. Database, metadata, and large-library testing
-remain future-milestone work.
+existing WebChannel protocol. Large-library testing and physical audio-device playback remain manual or
+future-milestone work. The Qt SQL runtime in the M3 development build reported
+SQLite 3.54.1 with FTS5; tests probe rather than require FTS5 because other
+Qt-distributed SQLite builds may omit it.

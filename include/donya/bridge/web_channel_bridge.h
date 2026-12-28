@@ -5,6 +5,7 @@
 
 #include "donya/bridge/protocol.h"
 #include "donya/services/audio_service.h"
+#include "donya/services/metadata_service.h"
 #include "donya/services/system_service.h"
 
 namespace donya::bridge {
@@ -28,6 +29,7 @@ private:
 
     services::SystemService systemService_;
     services::AudioService audioService_;
+    services::MetadataService metadataService_;
     QString frontendSessionId_;
 };
 
