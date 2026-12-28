@@ -35,10 +35,19 @@ The C++20/Qt 6 backend owns application logic and native resources.
 
 The bridge is the only frontend-facing application object. The service layer has no WebEngine or React dependency.
 
+## M4 implementation
+
+- `MusicLibraryService`: async WebChannel-facing command facade.
+- `LibraryWorker`: owns the library thread, incremental discovery, FFmpeg
+  classification, M3 metadata extraction, watcher scheduling, and progress.
+- `LibraryRepository`: roots, scan generations, root ownership, cleanup,
+  statistics, and indexed search.
+- The worker reuses M2 `AudioDecoder`, M3 `MetadataExtractor`,
+  `ArtworkStore`, `DatabaseManager`, and `TrackRepository`; it does not share
+  connections or duplicate metadata parsing.
+
 ## Future services
 
-- `LibraryService`: directory selection and reconciliation.
-- `ScanService`: background scanning and file discovery.
 - `PlaybackService`: queue and playback state coordination.
 
 ## Dependency direction

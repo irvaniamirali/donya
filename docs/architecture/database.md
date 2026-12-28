@@ -33,10 +33,12 @@ error, not a silent fallback.
 
 `schema_migrations` records stable, ordered migration names and UTC timestamps;
 `PRAGMA user_version` is updated inside each migration transaction. Initial
-schema definitions live in `src/metadata/migration_catalog.cpp`. A failed
-migration rolls back its DDL and history entry. Repeated initialization skips
-applied migrations; a database with a newer version is rejected without
-downgrade. Released migration identifiers and definitions must not be changed.
+schema definitions live in `src/metadata/migration_catalog.cpp`. Migration 2
+adds configured library roots and many-to-many root/track ownership without
+changing the M3 schema. A failed migration rolls back its DDL and history
+entry. Repeated initialization skips applied migrations; a database with a
+newer version is rejected without downgrade. Released migration identifiers
+and definitions must not be changed.
 
 ## Schema
 
@@ -53,6 +55,8 @@ erDiagram
     ALBUM ||--o{ ALBUM_ARTWORK : displays
     ARTWORK ||--o{ TRACK_ARTWORK : referenced
     ARTWORK ||--o{ ALBUM_ARTWORK : referenced
+    LIBRARY_ROOT ||--o{ LIBRARY_ROOT_TRACK : owns
+    TRACK ||--o{ LIBRARY_ROOT_TRACK : indexed_by
 ```
 
 Tracks are unique by canonical absolute path. Unknown extracted values are SQL
@@ -60,8 +64,14 @@ Tracks are unique by canonical absolute path. Unknown extracted values are SQL
 Artist, album-artist, and genre relationships preserve source order and
 multiple values. Album identity is the normalized, case-folded title, ordered
 album artists, and release year; matching values reuse one album. Track artists
-remain independent. Incomplete later extraction updates known file facts and
-non-empty metadata but does not erase previously known metadata or artwork.
+remain independent. Ordinary M3 extraction uses `MetadataMergePolicy::PreserveMissing`: incomplete
+later extraction updates known file facts and non-empty metadata but does not
+erase previously known metadata or artwork. A successful M4 re-extraction of a
+changed file uses `ReplaceMissing`, so deleted tags, artist/genre relations, and
+track artwork do not remain stale. An extraction failure never invokes that
+replacement policy. Albums no longer referenced by any track are removed;
+shared album artwork is retained when another track in the album still owns
+artwork.
 
 Relationship tables use explicit foreign keys and stable positions. Removing a
 track deletes only its track relationships; referenced artists, albums,
@@ -87,10 +97,23 @@ against decoded content. SHA-256 names deduplicate content; writes use
 `QSaveFile`, and resolution rejects missing, symlinked, or hash-mismatched
 assets. Images remain files rather than per-track database blobs.
 
-## Search and future work
+## Library ownership and search
 
-FTS5 is capability-probed but no FTS schema or search service is added in M3;
-M4 can choose search indexes based on library query requirements. Scanning,
-reconciliation, playlists, artwork UI, and automatic orphan deletion are also
-future work. The current worker logs missing/unreferenced assets and removes
-only stale temporary write files.
+`library_roots` stores canonical absolute paths, scan generations, and the last
+scan outcome. `library_root_tracks` associates one canonical track record with
+every configured root that observed it. A generation becomes authoritative
+only after full enumeration; failed, interrupted, and cancelled scans never
+remove ownership records. Removing a root removes a track only after its last
+root owner is gone and no remaining enabled root contains its path. Audio and
+artwork files are never deleted.
+
+The database manager probes FTS5 at runtime. When available, M4 creates a
+versioned FTS5 index and SQLite triggers that keep it synchronized with track,
+artist, album, and genre relationship changes. If FTS5 is unavailable or index
+creation fails, search falls back to parameterized SQL `LIKE` queries. FTS
+terms use Unicode tokenization and prefix matching; the fallback favors
+portability over large-library search speed.
+
+Artwork asset files remain content-addressed and are not automatically removed
+when a track or album is deleted; this avoids deleting shared data. Orphan
+cleanup remains a separate maintenance concern.

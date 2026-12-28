@@ -13,6 +13,11 @@ struct TrackRecord {
     QList<StoredArtwork> artwork;
 };
 
+enum class MetadataMergePolicy {
+    PreserveMissing,
+    ReplaceMissing
+};
+
 struct ArtistRecord {
     qint64 id = 0;
     QString name;
@@ -91,7 +96,8 @@ public:
         const TrackMetadata& metadata,
         const QList<StoredArtwork>& artwork,
         qint64& trackId,
-        DatabaseError& error);
+        DatabaseError& error,
+        MetadataMergePolicy mergePolicy = MetadataMergePolicy::PreserveMissing);
     [[nodiscard]] bool findByPath(
         const QString& filePath,
         TrackRecord& track,

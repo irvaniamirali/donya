@@ -35,6 +35,11 @@
 
 - Directory selection, scanning, monitoring, reconciliation, and search.
 - **Acceptance:** Added, changed, and removed files reconcile correctly.
+- **Implementation:** Native directory selection, persistent roots and
+  many-to-many track ownership, generation-based successful-scan cleanup,
+  background discovery, FFmpeg validation, M3 metadata/artwork reuse, debounced
+  QFileSystemWatcher monitoring plus periodic reconciliation, optional FTS5
+  search with a SQL fallback, and a minimal typed WebChannel UI.
 
 ## M5 — Playback Experience
 

@@ -60,7 +60,14 @@ ServiceResult SystemService::handle(const bridge::Request& request) const
                     QStringLiteral("audio.seek"),
                     QStringLiteral("audio.setVolume"),
                     QStringLiteral("audio.getState"),
-                    QStringLiteral("metadata.extract")
+                    QStringLiteral("metadata.extract"),
+                    QStringLiteral("library.addRoot"),
+                    QStringLiteral("library.listRoots"),
+                    QStringLiteral("library.removeRoot"),
+                    QStringLiteral("library.scan"),
+                    QStringLiteral("library.cancelScan"),
+                    QStringLiteral("library.search"),
+                    QStringLiteral("library.getStatistics")
                 }},
                 {QStringLiteral("events"), QJsonArray{
                     QStringLiteral("system.statusChanged"),
@@ -71,7 +78,19 @@ ServiceResult SystemService::handle(const bridge::Request& request) const
                     QStringLiteral("audio.error"),
                     QStringLiteral("metadata.databaseStatus"),
                     QStringLiteral("metadata.completed"),
-                    QStringLiteral("metadata.error")
+                    QStringLiteral("metadata.error"),
+                    QStringLiteral("library.databaseStatus"),
+                    QStringLiteral("library.roots"),
+                    QStringLiteral("library.rootAdded"),
+                    QStringLiteral("library.rootRemoved"),
+                    QStringLiteral("library.scanProgress"),
+                    QStringLiteral("library.scanCompleted"),
+                    QStringLiteral("library.scanBatchCompleted"),
+                    QStringLiteral("library.searchResults"),
+                    QStringLiteral("library.statistics"),
+                    QStringLiteral("library.scanCancellationRequested"),
+                    QStringLiteral("library.operationCancelled"),
+                    QStringLiteral("library.error")
                 }}
             },
             std::nullopt

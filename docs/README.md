@@ -3,8 +3,8 @@
 This documentation records the target architecture and current implementation.
 M1 establishes the Qt desktop host, React frontend, and WebChannel bridge. M2
 implements native FFmpeg decoding and Qt Multimedia playback. M3 implements
-metadata extraction, SQLite persistence, and managed artwork; later milestone
-functionality is not implemented unless stated explicitly.
+metadata extraction, SQLite persistence, and managed artwork. M4 implements
+library roots, background scanning, reconciliation, monitoring, and search.
 
 ## Product
 
@@ -21,6 +21,7 @@ functionality is not implemented unless stated explicitly.
 - [Bridge](architecture/bridge.md)
 - [Audio engine](architecture/audio-engine.md)
 - [Database](architecture/database.md)
+- [Music library](architecture/library.md)
 - [Filesystem](architecture/filesystem.md)
 - [Concurrency](architecture/concurrency.md)
 

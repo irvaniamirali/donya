@@ -80,13 +80,25 @@ All requests require an object payload and a request ID of 1–128 characters. M
 - `system.getCapabilities`: returns only the implemented system methods and events.
 - `system.frontendReady`: internal handshake carrying a per-page session ID; it is not advertised as an application capability.
 - `metadata.extract`: accepts an absolute local `filePath` and immediately returns `{ "accepted": true }`; extraction and persistence run asynchronously.
+- `library.addRoot`: opens a native Qt directory picker; the frontend never supplies a filesystem path.
+- `library.listRoots`: queues a configured-root listing.
+- `library.removeRoot`: removes a configured root and reconciles track ownership.
+- `library.scan`: queues a root scan, or a full reconciliation when `rootId` is omitted/zero.
+- `library.cancelScan`: requests cooperative cancellation for one root or the active scan.
+- `library.search`: queues a paginated search with validated sort field/order.
+- `library.getStatistics`: queues current track, artist, album, and root counts.
 - `system.statusChanged`: reports the current frontend session ready.
 - `system.notification`: confirms native-to-frontend event delivery.
 - `metadata.databaseStatus`: reports worker database readiness and a stable error code on failure.
 - `metadata.completed`: returns `requestId`, persisted `trackId`, metadata `status`, and artwork warning count.
 - `metadata.error`: returns `requestId`, a stable error `code`, and a user-safe `message` for deferred failures.
+- `library.databaseStatus`: reports worker database readiness.
+- `library.roots`, `library.rootAdded`, `library.rootRemoved`: return root management results.
+- `library.scanProgress`, `library.scanCompleted`, `library.scanBatchCompleted`: report indeterminate progress and whether destructive reconciliation completed.
+- `library.searchResults`, `library.statistics`: return correlated query results.
+- `library.error`, `library.operationCancelled`: report deferred failures and native picker cancellation.
 
-The frontend creates a cryptographically random session ID and unique request IDs. Responses resolve or reject the matching promise. Requests made before connection fail with `BRIDGE_NOT_READY`; unanswered requests fail after five seconds with `REQUEST_TIMEOUT`. Late responses and events from a different session are ignored.
+The frontend creates a cryptographically random session ID and unique request IDs. Responses resolve or reject the matching promise. Requests made before connection fail with `BRIDGE_NOT_READY`; unanswered requests fail after five seconds with `REQUEST_TIMEOUT`. Long-running library operations acknowledge immediately and report their eventual results through correlated events. The bridge adds the active session ID to service events; late responses and events from a different session are ignored.
 
 Production loads Qt's `qrc:///qtwebchannel/qwebchannel.js` resource directly. In Vite development mode, Chromium blocks a `qrc:` script requested by the loopback HTTP page, so the native host injects the same Qt-provided script into the main world at document creation; Vite omits the production script tag in that mode.
 
@@ -94,6 +106,6 @@ Error codes used in version 1 include `INVALID_REQUEST`, `INVALID_JSON`, `UNSUPP
 
 ## Lifecycle and threading
 
-The page owns the WebChannel and registered bridge object. Page load start clears the old session; a page reload creates a new JavaScript client, handshake, and session. Bridge slots execute on the Qt object thread and perform bounded JSON validation. Metadata requests are queued to the dedicated metadata/database worker; the bridge does not wait for parsing, artwork I/O, or SQL operations.
+The page owns the WebChannel and registered bridge object. Page load start clears the old session; a page reload creates a new JavaScript client, handshake, and session. Bridge slots execute on the Qt object thread and perform bounded JSON validation. Metadata and library requests are queued to their dedicated workers; the bridge does not wait for parsing, artwork I/O, scanning, or SQL operations.
 
 The bridge version is shared by the native protocol code and TypeScript types. Breaking changes require a protocol version update or an explicit compatibility adapter.

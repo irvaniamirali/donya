@@ -16,6 +16,12 @@ flowchart LR
     META_SERVICE --> META_THREAD[TagLib worker + QSQLITE]
     META_THREAD --> DB[(SQLite)]
     META_THREAD --> ART[Managed artwork files]
+    WC --> LIBRARY_SERVICE[MusicLibraryService]
+    LIBRARY_SERVICE --> LIBRARY_THREAD[LibraryWorker]
+    LIBRARY_THREAD --> LIBRARY_REPO[Root ownership + search]
+    LIBRARY_REPO --> DB
+    LIBRARY_THREAD --> WATCHER[QFileSystemWatcher]
+    LIBRARY_THREAD --> M2[FFmpeg probe + M3 metadata]
     WE --> ASSETS[Bundled qrc frontend assets]
 ```
 
@@ -40,8 +46,10 @@ The domain model consists of tracks, albums, artists, playlists, queues, playbac
 ### Infrastructure
 M1 infrastructure includes Qt WebEngine/WebChannel, Qt resources, and spdlog.
 M2 adds vcpkg FFmpeg and Qt Multimedia output. M3 adds TagLib extraction,
-Qt SQL/SQLite persistence, and validated managed artwork. The frontend remains
-outside the metadata and database implementation details.
+Qt SQL/SQLite persistence, and validated managed artwork. M4 adds persistent
+library roots, safe background reconciliation, filesystem monitoring, and
+search on a dedicated worker connection. The frontend remains outside the
+metadata and database implementation details.
 
 ## Startup and shutdown
 

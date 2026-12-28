@@ -61,3 +61,10 @@ existing WebChannel protocol. Large-library testing and physical audio-device pl
 future-milestone work. The Qt SQL runtime in the M3 development build reported
 SQLite 3.54.1 with FTS5; tests probe rather than require FTS5 because other
 Qt-distributed SQLite builds may omit it.
+
+M4 library tests use isolated temporary roots and SQLite databases. They cover
+overlapping-root ownership, successful-only missing-file cleanup, changed
+metadata and search-index synchronization, an actual FFmpeg/TagLib fixture
+import, and removal reconciliation. They do not inspect or modify a user's
+music folders. Search tests accept either the runtime-probed FTS5 index or its
+SQL fallback.

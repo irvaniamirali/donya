@@ -460,9 +460,11 @@ bool replaceArtworkRelations(
     const QString& ownerColumn,
     qint64 ownerId,
     const QList<StoredArtwork>& artwork,
+    bool preserveExistingAlbumArtwork,
     DatabaseError& error)
 {
-    const bool preserveAlbumArtwork = relationTable == QStringLiteral("album_artworks");
+    const bool preserveAlbumArtwork =
+        relationTable == QStringLiteral("album_artworks") && preserveExistingAlbumArtwork;
     if (!preserveAlbumArtwork) {
         const QString deleteSql = QStringLiteral("DELETE FROM %1 WHERE %2 = ?")
             .arg(relationTable, ownerColumn);
@@ -519,6 +521,26 @@ bool replaceArtworkRelations(
             hasPrimary = true;
         }
     }
+    return true;
+}
+
+bool albumHasOtherTracks(
+    QSqlDatabase& connection,
+    qint64 albumId,
+    qint64 trackId,
+    bool& hasOtherTracks,
+    DatabaseError& error)
+{
+    QSqlQuery query(connection);
+    query.prepare(QStringLiteral(
+        "SELECT 1 FROM tracks WHERE album_id = ? AND id <> ? LIMIT 1"));
+    query.addBindValue(albumId);
+    query.addBindValue(trackId);
+    if (!query.exec()) {
+        error = queryError(query);
+        return false;
+    }
+    hasOtherTracks = query.next();
     return true;
 }
 
@@ -805,7 +827,8 @@ bool TrackRepository::upsert(
     const TrackMetadata& metadata,
     const QList<StoredArtwork>& artwork,
     qint64& trackId,
-    DatabaseError& error)
+    DatabaseError& error,
+    MetadataMergePolicy mergePolicy)
 {
     error = {};
     trackId = 0;
@@ -833,6 +856,20 @@ bool TrackRepository::upsert(
         return false;
     }
 
+    std::optional<qint64> previousAlbumId;
+    QSqlQuery previousAlbum(database_.connection());
+    previousAlbum.prepare(QStringLiteral("SELECT album_id FROM tracks WHERE path = ?"));
+    previousAlbum.addBindValue(filePath);
+    if (!previousAlbum.exec()) {
+        error = queryError(previousAlbum);
+        rollbackAfterFailure(database_.connection(), error);
+        return false;
+    }
+    if (previousAlbum.next() && !previousAlbum.value(0).isNull()) {
+        previousAlbumId = previousAlbum.value(0).toLongLong();
+    }
+    previousAlbum.finish();
+
     qint64 albumId = 0;
     const bool hasAlbum = metadata.albumTitle && !metadata.albumTitle->trimmed().isEmpty();
     if (hasAlbum && !albums_.findOrCreate(
@@ -843,6 +880,36 @@ bool TrackRepository::upsert(
     }
 
     const QString timestamp = nowUtc();
+    const QString missingValueUpdates =
+        mergePolicy == MetadataMergePolicy::ReplaceMissing
+        ? QStringLiteral(
+              "title = excluded.title, "
+              "album_id = excluded.album_id, "
+              "release_date = excluded.release_date, "
+              "track_number = excluded.track_number, "
+              "track_total = excluded.track_total, "
+              "disc_number = excluded.disc_number, "
+              "disc_total = excluded.disc_total, "
+              "duration_ms = excluded.duration_ms, "
+              "bitrate_kbps = excluded.bitrate_kbps, "
+              "sample_rate = excluded.sample_rate, "
+              "channels = excluded.channels, "
+              "codec = excluded.codec, "
+              "comment = excluded.comment, ")
+        : QStringLiteral(
+              "title = COALESCE(excluded.title, tracks.title), "
+              "album_id = COALESCE(excluded.album_id, tracks.album_id), "
+              "release_date = COALESCE(excluded.release_date, tracks.release_date), "
+              "track_number = COALESCE(excluded.track_number, tracks.track_number), "
+              "track_total = COALESCE(excluded.track_total, tracks.track_total), "
+              "disc_number = COALESCE(excluded.disc_number, tracks.disc_number), "
+              "disc_total = COALESCE(excluded.disc_total, tracks.disc_total), "
+              "duration_ms = COALESCE(excluded.duration_ms, tracks.duration_ms), "
+              "bitrate_kbps = COALESCE(excluded.bitrate_kbps, tracks.bitrate_kbps), "
+              "sample_rate = COALESCE(excluded.sample_rate, tracks.sample_rate), "
+              "channels = COALESCE(excluded.channels, tracks.channels), "
+              "codec = COALESCE(excluded.codec, tracks.codec), "
+              "comment = COALESCE(excluded.comment, tracks.comment), ");
     QSqlQuery insert(database_.connection());
     insert.prepare(QStringLiteral(
         "INSERT INTO tracks(path, file_size, file_modified_ms, title, album_id, release_date, "
@@ -851,22 +918,10 @@ bool TrackRepository::upsert(
         "created_at, updated_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
         "ON CONFLICT(path) DO UPDATE SET "
         "file_size = excluded.file_size, file_modified_ms = excluded.file_modified_ms, "
-        "title = COALESCE(excluded.title, tracks.title), "
-        "album_id = COALESCE(excluded.album_id, tracks.album_id), "
-        "release_date = COALESCE(excluded.release_date, tracks.release_date), "
-        "track_number = COALESCE(excluded.track_number, tracks.track_number), "
-        "track_total = COALESCE(excluded.track_total, tracks.track_total), "
-        "disc_number = COALESCE(excluded.disc_number, tracks.disc_number), "
-        "disc_total = COALESCE(excluded.disc_total, tracks.disc_total), "
-        "duration_ms = COALESCE(excluded.duration_ms, tracks.duration_ms), "
-        "bitrate_kbps = COALESCE(excluded.bitrate_kbps, tracks.bitrate_kbps), "
-        "sample_rate = COALESCE(excluded.sample_rate, tracks.sample_rate), "
-        "channels = COALESCE(excluded.channels, tracks.channels), "
-        "codec = COALESCE(excluded.codec, tracks.codec), "
-        "comment = COALESCE(excluded.comment, tracks.comment), "
+        "%1"
         "metadata_status = excluded.metadata_status, "
         "metadata_extracted_at = excluded.metadata_extracted_at, "
-        "updated_at = excluded.updated_at"));
+        "updated_at = excluded.updated_at").arg(missingValueUpdates));
     int bind = 0;
     insert.bindValue(bind++, filePath);
     insert.bindValue(bind++, metadata.fileSize);
@@ -912,7 +967,8 @@ bool TrackRepository::upsert(
         return false;
     }
 
-    if (!metadata.artists.isEmpty()
+    const bool replaceMissing = mergePolicy == MetadataMergePolicy::ReplaceMissing;
+    if ((!metadata.artists.isEmpty() || replaceMissing)
         && !setOrderedArtists(
             database_,
             [this](const QString& name, qint64& id, DatabaseError& artistError) {
@@ -923,30 +979,49 @@ bool TrackRepository::upsert(
         rollbackAfterFailure(database_.connection(), error);
         return false;
     }
-    if (!metadata.genres.isEmpty()
+    if ((!metadata.genres.isEmpty() || replaceMissing)
         && !setOrderedGenres(database_, trackId, metadata.genres, error)) {
         rollbackAfterFailure(database_.connection(), error);
         return false;
     }
-    if (!artwork.isEmpty()
+    if ((!artwork.isEmpty() || replaceMissing)
         && !replaceArtworkRelations(
             database_,
             [this](const StoredArtwork& item, qint64& id, DatabaseError& artworkError) {
                 return artwork_.findOrCreate(item, id, artworkError);
             },
             QStringLiteral("track_artworks"),
-            QStringLiteral("track_id"), trackId, artwork, error)) {
+            QStringLiteral("track_id"), trackId, artwork, false, error)) {
         rollbackAfterFailure(database_.connection(), error);
         return false;
     }
-    if (hasAlbum && !artwork.isEmpty()) {
+    if (hasAlbum && (!artwork.isEmpty() || replaceMissing)) {
+        bool preserveAlbumArtwork = true;
+        if (replaceMissing
+            && !albumHasOtherTracks(
+                database_.connection(), albumId, trackId, preserveAlbumArtwork, error)) {
+            rollbackAfterFailure(database_.connection(), error);
+            return false;
+        }
         if (!replaceArtworkRelations(
                 database_,
                 [this](const StoredArtwork& item, qint64& id, DatabaseError& artworkError) {
                     return artwork_.findOrCreate(item, id, artworkError);
                 },
                 QStringLiteral("album_artworks"),
-                QStringLiteral("album_id"), albumId, artwork, error)) {
+                QStringLiteral("album_id"), albumId, artwork, preserveAlbumArtwork, error)) {
+            rollbackAfterFailure(database_.connection(), error);
+            return false;
+        }
+    }
+    if (replaceMissing && previousAlbumId && *previousAlbumId != albumId) {
+        if (!runInsert(
+                database_.connection(),
+                QStringLiteral(
+                    "DELETE FROM albums WHERE id = ? "
+                    "AND NOT EXISTS (SELECT 1 FROM tracks WHERE album_id = ?)"),
+                {*previousAlbumId, *previousAlbumId},
+                error)) {
             rollbackAfterFailure(database_.connection(), error);
             return false;
         }

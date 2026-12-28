@@ -1,12 +1,16 @@
 #pragma once
 
 #include <QObject>
+#include <QPointer>
 #include <QString>
 
 #include "donya/bridge/protocol.h"
 #include "donya/services/audio_service.h"
 #include "donya/services/metadata_service.h"
+#include "donya/services/music_library_service.h"
 #include "donya/services/system_service.h"
+
+class QFileDialog;
 
 namespace donya::bridge {
 
@@ -15,6 +19,7 @@ class WebChannelBridge final : public QObject {
 
 public:
     explicit WebChannelBridge(bool developmentMode, QObject* parent = nullptr);
+    ~WebChannelBridge() override;
 
     void resetFrontendSession();
 
@@ -30,6 +35,8 @@ private:
     services::SystemService systemService_;
     services::AudioService audioService_;
     services::MetadataService metadataService_;
+    services::MusicLibraryService musicLibraryService_;
+    QPointer<QFileDialog> directoryDialog_;
     QString frontendSessionId_;
 };
 

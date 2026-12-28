@@ -125,6 +125,36 @@ QList<MigrationRunner::Migration> builtInMigrations()
             1,
             QStringLiteral("initial_metadata_schema"),
             initialSchemaStatements()
+        },
+        {
+            2,
+            QStringLiteral("music_library_roots_and_ownership"),
+            {
+                QStringLiteral(
+                    "CREATE TABLE library_roots ("
+                    "id INTEGER PRIMARY KEY,"
+                    "path TEXT NOT NULL UNIQUE CHECK(length(path) > 0),"
+                    "display_name TEXT NOT NULL CHECK(length(trim(display_name)) > 0),"
+                    "enabled INTEGER NOT NULL DEFAULT 1 CHECK(enabled IN (0, 1)),"
+                    "created_at TEXT NOT NULL,"
+                    "last_successful_scan TEXT,"
+                    "scan_generation INTEGER NOT NULL DEFAULT 0 CHECK(scan_generation >= 0),"
+                    "last_scan_status TEXT NOT NULL DEFAULT 'idle' CHECK(last_scan_status IN "
+                    "('idle', 'queued', 'running', 'completed', "
+                    "'completed_with_warnings', 'failed', 'cancelled', 'interrupted')),"
+                    "last_scan_error TEXT)"),
+                QStringLiteral(
+                    "CREATE TABLE library_root_tracks ("
+                    "root_id INTEGER NOT NULL REFERENCES library_roots(id) ON DELETE CASCADE,"
+                    "track_id INTEGER NOT NULL REFERENCES tracks(id) ON DELETE CASCADE,"
+                    "last_seen_generation INTEGER NOT NULL CHECK(last_seen_generation >= 0),"
+                    "PRIMARY KEY(root_id, track_id))"),
+                QStringLiteral(
+                    "CREATE INDEX library_root_tracks_track_idx "
+                    "ON library_root_tracks(track_id, root_id)"),
+                QStringLiteral(
+                    "CREATE INDEX library_roots_enabled_idx ON library_roots(enabled, path)")
+            }
         }
     };
 }

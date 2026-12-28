@@ -100,7 +100,7 @@ TEST_CASE("QSQLITE initializes an idempotent database and verifies runtime featu
 
     REQUIRE(database.initialize(error));
     CHECK(database.isInitialized());
-    CHECK(database.info().schemaVersion == 1);
+    CHECK(database.info().schemaVersion == 2);
     CHECK(database.info().sqliteVersion.size() > 0);
     CHECK(QFileInfo(database.info().databasePath).isAbsolute());
     CHECK(database.info().foreignKeysEnabled);
@@ -112,7 +112,7 @@ TEST_CASE("QSQLITE initializes an idempotent database and verifies runtime featu
     REQUIRE(database.initialize(error));
     CHECK(database.connection().connectionName() == firstConnection);
     CHECK(scalar(database.connection(), QStringLiteral(
-        "SELECT count(*) FROM schema_migrations")) == 1);
+        "SELECT count(*) FROM schema_migrations")) == 2);
 
     CHECK_FALSE(execute(database.connection(), QStringLiteral(
         "INSERT INTO track_artists(track_id, artist_id, position) VALUES(99, 99, 0)"))
@@ -140,7 +140,7 @@ TEST_CASE("migration failures roll back schema and migration history")
 
     auto migrations = MigrationRunner::builtInMigrations();
     migrations.append({
-        2,
+        3,
         QStringLiteral("injected_failure"),
         {
             QStringLiteral("CREATE TABLE migration_probe(id INTEGER PRIMARY KEY)"),
@@ -150,21 +150,21 @@ TEST_CASE("migration failures roll back schema and migration history")
     MigrationRunner runner(database.connection());
     CHECK_FALSE(runner.apply(migrations, error));
     CHECK(error.code == DatabaseErrorCode::MigrationFailed);
-    CHECK(error.migrationVersion == 2);
-    CHECK(scalar(database.connection(), QStringLiteral("PRAGMA user_version")) == 1);
+    CHECK(error.migrationVersion == 3);
+    CHECK(scalar(database.connection(), QStringLiteral("PRAGMA user_version")) == 2);
     CHECK(scalar(database.connection(), QStringLiteral(
-        "SELECT count(*) FROM schema_migrations")) == 1);
+        "SELECT count(*) FROM schema_migrations")) == 2);
     CHECK(scalar(database.connection(), QStringLiteral(
         "SELECT count(*) FROM sqlite_master WHERE type='table' "
         "AND name='migration_probe'")) == 0);
 
-    migrations[1].statements = {
+    migrations[2].statements = {
         QStringLiteral("CREATE TABLE migration_probe(id INTEGER PRIMARY KEY)")
     };
     REQUIRE(runner.apply(migrations, error));
-    CHECK(scalar(database.connection(), QStringLiteral("PRAGMA user_version")) == 2);
+    CHECK(scalar(database.connection(), QStringLiteral("PRAGMA user_version")) == 3);
     CHECK(scalar(database.connection(), QStringLiteral(
-        "SELECT count(*) FROM schema_migrations")) == 2);
+        "SELECT count(*) FROM schema_migrations")) == 3);
     REQUIRE(runner.apply(migrations, error));
     CHECK(scalar(database.connection(), QStringLiteral(
         "SELECT count(*) FROM sqlite_master WHERE type='table' "

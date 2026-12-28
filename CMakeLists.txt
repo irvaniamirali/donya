@@ -126,6 +126,25 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "AppleClang|Clang|GNU")
     target_compile_options(donya_metadata PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
+add_library(donya_library STATIC
+    include/donya/library/library_repository.h
+    include/donya/library/library_types.h
+    include/donya/services/music_library_service.h
+    src/library/library_repository.cpp
+    src/library/library_types.cpp
+    src/services/library_worker.h
+    src/services/library_worker.cpp
+    src/services/music_library_service.cpp
+)
+target_include_directories(donya_library PUBLIC include)
+target_link_libraries(donya_library
+    PUBLIC Qt6::Core donya_audio donya_metadata
+    PRIVATE spdlog::spdlog
+)
+if(CMAKE_CXX_COMPILER_ID MATCHES "AppleClang|Clang|GNU")
+    target_compile_options(donya_library PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
 qt_add_executable(Donya
     include/donya/application/main_window.h
     include/donya/bridge/web_channel_bridge.h
@@ -158,6 +177,7 @@ target_link_libraries(Donya PRIVATE
     Qt6::WebChannel
     donya_audio
     donya_metadata
+    donya_library
     spdlog::spdlog
 )
 target_compile_definitions(Donya PRIVATE
@@ -215,6 +235,22 @@ if(BUILD_TESTING AND DONYA_BUILD_TESTS)
         target_compile_options(donya_metadata_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
     catch_discover_tests(donya_metadata_tests)
+
+    add_executable(donya_library_tests
+        tests/library/library_tests.cpp
+        tests/metadata/metadata_test_main.cpp
+    )
+    target_compile_definitions(donya_library_tests PRIVATE
+        DONYA_METADATA_FIXTURE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/tests/metadata/fixtures\"
+    )
+    target_link_libraries(donya_library_tests PRIVATE
+        Catch2::Catch2
+        donya_library
+    )
+    if(CMAKE_CXX_COMPILER_ID MATCHES "AppleClang|Clang|GNU")
+        target_compile_options(donya_library_tests PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    catch_discover_tests(donya_library_tests)
 
     add_executable(donya_audio_tests tests/audio/audio_tests.cpp)
     target_compile_definitions(donya_audio_tests PRIVATE

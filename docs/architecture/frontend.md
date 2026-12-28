@@ -24,4 +24,18 @@ UI state should be separated into:
 2. **Playback state**: current track, position, queue, play mode.
 3. **Transient state**: dialogs, selections, layout, pending actions.
 
-The bridge is the source of truth for durable application state and playback state. React state may cache responses but must reconcile them on updates.
+The bridge is the source of truth for durable application state and playback
+state. React state may cache responses but must reconcile them on updates.
+
+## M4 library surface
+
+The current frontend provides a focused library view: native directory
+selection, root removal, scan/cancel controls, scan counters, library
+statistics, and search results. The backend returns canonical paths and
+metadata; the React application never enumerates or opens local files. All
+actions use the existing typed `BridgeClient` and version-1 WebChannel
+envelopes. Search and root listing return an immediate accepted response
+followed by a correlated, session-scoped event.
+
+The view uses the installed `GlassButton` for actions and the existing
+translucent panel styles. No copied Liquid Glass source or shader is modified.
