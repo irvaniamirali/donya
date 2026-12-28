@@ -1,13 +1,9 @@
 #pragma once
 
 #include "donya/bridge/protocol.h"
+#include "donya/services/service_result.h"
 
 namespace donya::services {
-
-struct ServiceResult {
-    QJsonObject payload;
-    std::optional<bridge::ProtocolError> error;
-};
 
 class SystemService final {
 public:

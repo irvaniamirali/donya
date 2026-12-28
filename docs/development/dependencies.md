@@ -4,7 +4,15 @@ vcpkg is the manifest-based dependency provider for C++ libraries where appropri
 
 Node dependencies support the React frontend. Dependency lockfiles should be committed for reproducible frontend builds.
 
-The M1 vcpkg manifest pins its builtin registry to `d7d5eee2611cd25a114e65ac4d148738f206be81` and declares only `spdlog` and `catch2`. Qt 6.12.1, including matching WebEngine/WebChannel components, is installed through Qt's official distribution mechanism and is not supplied by vcpkg. `frontend/package-lock.json` records the frontend toolchain and UI dependencies.
+The vcpkg manifest pins its builtin registry to
+`d7d5eee2611cd25a114e65ac4d148738f206be81` and declares `spdlog`, `catch2`,
+and FFmpeg 9.1 with only `avcodec`, `avformat`, and `swresample` enabled.
+FFmpeg is dynamically linked through the `arm64-osx-dynamic` community triplet;
+the port build reported LGPL 2.1-or-later and used no GPL or nonfree features.
+Qt 6.12.1, including matching WebEngine/WebChannel/Multimedia components, is
+installed through Qt's official distribution mechanism and is not supplied by
+vcpkg. `frontend/package-lock.json` records the frontend toolchain and UI
+dependencies.
 
 Dependency updates require:
 

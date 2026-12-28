@@ -1,6 +1,9 @@
 # Donya 2.0 Documentation
 
-This documentation records the target architecture and current implementation. M1 establishes the Qt desktop host, React frontend, and WebChannel bridge; later milestone functionality is not implemented unless stated explicitly.
+This documentation records the target architecture and current implementation.
+M1 establishes the Qt desktop host, React frontend, and WebChannel bridge. M2
+implements native FFmpeg decoding and Qt Multimedia playback; later milestone
+functionality is not implemented unless stated explicitly.
 
 ## Product
 

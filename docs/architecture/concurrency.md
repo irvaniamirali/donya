@@ -1,6 +1,8 @@
 # Concurrency Architecture
 
-Qt concurrency facilities are used for work that can run independently of UI interaction:
+Qt concurrency facilities are used for work that can run independently of UI
+interaction. M2's long-lived decoder uses one owned `std::jthread`; Qt's
+WebChannel remains on the application thread.
 
 - `QThreadPool` or `QtConcurrent` for bounded worker tasks.
 - `QFuture` for cancellable operations where practical.
@@ -31,3 +33,6 @@ flowchart LR
 - Use cancellation tokens or Qt cancellation mechanisms consistently.
 - Stop workers before closing database and output resources.
 - Keep real-time audio callbacks outside general worker pools.
+- Audio decoding and seeking run on the dedicated decoder thread. Cancellation
+  is atomic, the worker is joined before its buffer is released, and the SPSC
+  PCM consumer never takes a mutex.

@@ -1,6 +1,11 @@
 # Build and Development
 
-CMake/Ninja build the Qt application. vcpkg Manifest Mode pins and installs spdlog and Catch2; Qt remains the official Qt SDK installation. The Qt 6.12.1 installation must include Core, Gui, Widgets, WebEngineCore, WebEngineWidgets, and WebChannel.
+CMake/Ninja build the Qt application. vcpkg Manifest Mode pins and installs
+FFmpeg, spdlog, and Catch2; Qt remains the official Qt SDK installation. The
+Qt 6.12.1 installation must include Core, Gui, Widgets, WebEngineCore,
+WebEngineWidgets, WebChannel, and Multimedia. The FFmpeg dependency uses the
+`arm64-osx-dynamic` community triplet from the same vcpkg checkout so FFmpeg is
+dynamically linked for the LGPL-oriented build.
 
 ## One-time setup and production build
 
@@ -18,7 +23,8 @@ Configure, compile, test, and launch the locally bundled production frontend:
 ```sh
 cmake -S . -B build -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" \
-  -DVCPKG_TARGET_TRIPLET=arm64-osx \
+  -DVCPKG_TARGET_TRIPLET=arm64-osx-dynamic \
+  -DVCPKG_OVERLAY_TRIPLETS="$VCPKG_ROOT/triplets/community" \
   -DCMAKE_PREFIX_PATH="$QT_ROOT"
 cmake --build build
 ctest --test-dir build --output-on-failure
@@ -41,7 +47,8 @@ In a second terminal from the repository root, configure the development-only We
 ```sh
 cmake -S . -B build-dev -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" \
-  -DVCPKG_TARGET_TRIPLET=arm64-osx \
+  -DVCPKG_TARGET_TRIPLET=arm64-osx-dynamic \
+  -DVCPKG_OVERLAY_TRIPLETS="$VCPKG_ROOT/triplets/community" \
   -DCMAKE_PREFIX_PATH="$QT_ROOT" \
   -DDONYA_ENABLE_DEV_SERVER=ON
 cmake --build build-dev
@@ -56,4 +63,12 @@ Run from `frontend/`: `npm run dev`, `npm run typecheck`, `npm run lint`, `npm t
 
 ## Build details
 
-`vcpkg.json` declares the native packages, and `vcpkg-configuration.json` pins the builtin registry baseline. Qt package discovery uses `CMAKE_PREFIX_PATH`; no Qt modules are obtained through vcpkg. The app target embeds every built frontend asset as Qt resources, including hashed JavaScript/CSS files.
+`vcpkg.json` declares FFmpeg with default features disabled and only
+`avcodec`, `avformat`, and `swresample` enabled. The pinned port also builds
+the required `avutil` library. `vcpkg-configuration.json` pins the builtin
+registry baseline. The dynamic triplet must be enabled through vcpkg's
+community-triplet overlay. Qt package discovery uses `CMAKE_PREFIX_PATH`; no
+Qt modules are obtained through vcpkg. FFmpeg is discovered through the
+vcpkg-provided pkg-config metadata, avoiding collisions with Qt's similarly
+named FFmpeg finder. The app target embeds every built frontend asset as Qt
+resources, including hashed JavaScript/CSS files.

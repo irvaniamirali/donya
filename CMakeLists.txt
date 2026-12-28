@@ -17,6 +17,14 @@ find_package(Qt6 6.12 REQUIRED COMPONENTS
     WebEngineCore
     WebEngineWidgets
     WebChannel
+    Multimedia
+)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET
+    libavformat
+    libavcodec
+    libavutil
+    libswresample
 )
 find_package(spdlog CONFIG REQUIRED)
 
@@ -31,7 +39,8 @@ if(NOT EXISTS "${DONYA_FRONTEND_DIR}/node_modules/.bin/vite")
     )
 endif()
 
-set(DONYA_FRONTEND_QRC "${CMAKE_CURRENT_BINARY_DIR}/frontend_assets.qrc")
+set(DONYA_FRONTEND_QRC "${CMAKE_CURRENT_BINARY_DIR}/frontend_assets.qrc"
+        src/audio/audio_engine.cpp)
 add_custom_target(frontend_build
     COMMAND npm run build
     COMMAND "${CMAKE_COMMAND}"
@@ -66,11 +75,36 @@ if(DONYA_GIT_STATUS)
     string(APPEND DONYA_GIT_REVISION "-dirty")
 endif()
 
+add_library(donya_audio STATIC
+    include/donya/audio/audio_buffer.h
+    include/donya/audio/audio_decoder.h
+    include/donya/audio/audio_engine.h
+    include/donya/audio/audio_output.h
+    include/donya/audio/audio_types.h
+    src/audio/audio_buffer.cpp
+    src/audio/audio_decoder.cpp
+    src/audio/audio_engine.cpp
+    src/audio/audio_output.cpp
+    src/audio/audio_types.cpp
+)
+target_include_directories(donya_audio
+    PUBLIC include
+)
+if(CMAKE_CXX_COMPILER_ID MATCHES "AppleClang|Clang|GNU")
+    target_compile_options(donya_audio PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+target_link_libraries(donya_audio
+    PUBLIC Qt6::Core Qt6::Multimedia
+    PRIVATE PkgConfig::FFMPEG spdlog::spdlog
+)
+
 qt_add_executable(Donya
     include/donya/application/main_window.h
     include/donya/bridge/web_channel_bridge.h
     include/donya/desktop/application_page.h
     include/donya/desktop/web_engine_host.h
+    include/donya/services/audio_service.h
+    include/donya/services/service_result.h
     src/main.cpp
     src/application/logging.cpp
     src/application/main_window.cpp
@@ -78,6 +112,7 @@ qt_add_executable(Donya
     src/bridge/web_channel_bridge.cpp
     src/desktop/application_page.cpp
     src/desktop/web_engine_host.cpp
+    src/services/audio_service.cpp
     src/services/system_service.cpp
     "${DONYA_FRONTEND_QRC}"
 )
@@ -93,6 +128,7 @@ target_link_libraries(Donya PRIVATE
     Qt6::WebEngineCore
     Qt6::WebEngineWidgets
     Qt6::WebChannel
+    donya_audio
     spdlog::spdlog
 )
 target_compile_definitions(Donya PRIVATE
@@ -119,7 +155,10 @@ if(BUILD_TESTING AND DONYA_BUILD_TESTS)
     add_executable(donya_protocol_tests
         tests/native/bridge_protocol_tests.cpp
         src/bridge/protocol.cpp
+        src/services/audio_service.cpp
         src/services/system_service.cpp
+        include/donya/services/audio_service.h
+        include/donya/services/service_result.h
     )
     target_include_directories(donya_protocol_tests PRIVATE include)
     if(CMAKE_CXX_COMPILER_ID MATCHES "AppleClang|Clang|GNU")
@@ -127,9 +166,23 @@ if(BUILD_TESTING AND DONYA_BUILD_TESTS)
     endif()
     target_link_libraries(donya_protocol_tests PRIVATE
         Catch2::Catch2WithMain
+        donya_audio
         Qt6::Core
     )
     catch_discover_tests(donya_protocol_tests)
+
+    add_executable(donya_audio_tests tests/audio/audio_tests.cpp)
+    target_compile_definitions(donya_audio_tests PRIVATE
+        DONYA_AUDIO_FIXTURE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/tests/audio/fixtures\"
+    )
+    target_link_libraries(donya_audio_tests PRIVATE
+        Catch2::Catch2WithMain
+        donya_audio
+    )
+    if(CMAKE_CXX_COMPILER_ID MATCHES "AppleClang|Clang|GNU")
+        target_compile_options(donya_audio_tests PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    catch_discover_tests(donya_audio_tests)
 endif()
 
 if(BUILD_TESTING AND DONYA_ENABLE_WEBENGINE_TESTS)

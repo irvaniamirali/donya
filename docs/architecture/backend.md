@@ -10,6 +10,17 @@ The C++20/Qt 6 backend owns application logic and native resources.
 - `SystemService`: returns actual application, build, Qt, and capability information.
 - `Logging`: routes Qt messages to spdlog.
 
+## M2 implementation
+
+- `AudioService`: validates and handles the versioned playback command set.
+- `AudioEngine`: public playback facade, state machine, output coordination,
+  and deterministic decoder-worker lifecycle.
+- `AudioDecoder`: FFmpeg probing, stream selection, packet/frame decoding,
+  seeking, and PCM conversion through libswresample.
+- `AudioBuffer`: fixed-capacity SPSC PCM ring between the decoder worker and
+  Qt Multimedia's QIODevice pull interface.
+- `AudioOutput`: device capability selection and QAudioSink lifecycle.
+
 The bridge is the only frontend-facing application object. The service layer has no WebEngine or React dependency.
 
 ## Future services
@@ -19,7 +30,7 @@ The bridge is the only frontend-facing application object. The service layer has
 - `MetadataService`: TagLib metadata extraction and updates.
 - `ArtworkService`: artwork extraction, storage, and cache lookup.
 - `PlaybackService`: queue and playback state coordination.
-- `AudioService`: engine orchestration and output control.
+- `LibraryService`: directory selection and reconciliation.
 - `DatabaseService`: migrations and persistence.
 - `BridgeService`: WebChannel request/event translation.
 

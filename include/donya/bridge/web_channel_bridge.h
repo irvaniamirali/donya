@@ -4,6 +4,7 @@
 #include <QString>
 
 #include "donya/bridge/protocol.h"
+#include "donya/services/audio_service.h"
 #include "donya/services/system_service.h"
 
 namespace donya::bridge {
@@ -26,6 +27,7 @@ private:
     void publishEvent(const QString& event, QJsonObject payload);
 
     services::SystemService systemService_;
+    services::AudioService audioService_;
     QString frontendSessionId_;
 };
 

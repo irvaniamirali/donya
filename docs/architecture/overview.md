@@ -7,10 +7,12 @@ flowchart LR
     UI[React 19 + TypeScript] --> LG[Liquid Glass GlassButton]
     LG --> WE[Qt WebEngine]
     WE --> WC[Qt WebChannel Bridge]
-    WC --> APP[SystemService]
-    APP --> LOG[spdlog]
+    WC --> SYS[SystemService]
+    WC --> AUDIO_SERVICE[AudioService]
+    AUDIO_SERVICE --> ENGINE[AudioEngine]
+    ENGINE --> AUDIO[FFmpeg decoder + Qt Multimedia output]
+    SYS --> LOG[spdlog]
     WE --> ASSETS[Bundled qrc frontend assets]
-    APP -. future M2 .-> AUDIO[Audio Engine]
     APP -. future M3 .-> DB[(SQLite)]
     APP -. future M3 .-> META[TagLib]
 ```
@@ -26,13 +28,17 @@ React 19, TypeScript, Tailwind CSS v4, and the copied Liquid Glass button render
 Qt WebChannel exposes a single versioned JSON endpoint. It translates request, response, and event envelopes across the JavaScript/native boundary.
 
 ### Application
-C++ `SystemService` supplies runtime information and currently supported capabilities. No audio, library, database, or playback service is advertised.
+C++ `SystemService` supplies runtime information and capabilities. `AudioService`
+validates playback commands and translates `AudioEngine` state, position,
+duration, and error events through the same WebChannel protocol.
 
 ### Domain
 The domain model consists of tracks, albums, artists, playlists, queues, playback state, and library sources.
 
 ### Infrastructure
-The M1 infrastructure consists of Qt WebEngine/WebChannel, Qt resources, and spdlog. FFmpeg, TagLib, SQLite, and audio output remain future-milestone dependencies.
+M1 infrastructure includes Qt WebEngine/WebChannel, Qt resources, and spdlog.
+M2 adds vcpkg FFmpeg and Qt Multimedia output. TagLib and SQLite remain future
+milestone dependencies.
 
 ## Startup and shutdown
 

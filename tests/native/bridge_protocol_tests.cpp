@@ -109,7 +109,10 @@ TEST_CASE("system service exposes only implemented capabilities")
     });
     const QJsonArray methods = capabilities.payload.value(QStringLiteral("methods")).toArray();
     CHECK(methods.contains(QStringLiteral("system.ping")));
-    CHECK_FALSE(methods.contains(QStringLiteral("audio.play")));
+    CHECK(methods.contains(QStringLiteral("audio.play")));
+    CHECK(methods.contains(QStringLiteral("audio.getState")));
+    const QJsonArray events = capabilities.payload.value(QStringLiteral("events")).toArray();
+    CHECK(events.contains(QStringLiteral("audio.stateChanged")));
 
     const auto unsupported = service.handle({
         QStringLiteral("unknown-1"), QStringLiteral("system.unknown"), {}

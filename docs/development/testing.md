@@ -1,6 +1,10 @@
 # Testing
 
-The native unit tests use Catch2 and Qt Core without requiring a physical audio device or WebEngine. The frontend client tests use Vitest with an injected fake transport; that verifies the client's unit behavior, not the real Qt channel.
+The native unit tests use Catch2. Audio decoder and buffer tests do not require
+a physical output device or WebEngine; audio fixtures are small generated
+synthetic tones documented in `tests/audio/README.md`. The frontend client tests
+use Vitest with an injected fake transport; that verifies the client's unit
+behavior, not the real Qt channel.
 
 From the repository root:
 
@@ -15,16 +19,28 @@ cd ..
 
 cmake -S . -B build -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" \
-  -DVCPKG_TARGET_TRIPLET=arm64-osx \
+  -DVCPKG_TARGET_TRIPLET=arm64-osx-dynamic \
+  -DVCPKG_OVERLAY_TRIPLETS="$VCPKG_ROOT/triplets/community" \
   -DCMAKE_PREFIX_PATH="$QT_ROOT" \
   -DDONYA_ENABLE_WEBENGINE_TESTS=ON
 cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-`DONYA_ENABLE_WEBENGINE_TESTS` adds a GUI-dependent production test that checks local asset loading, bridge requests/events, and reconnection after page reload. Leave it off on builders without a usable Qt WebEngine display; CTest then runs only the native unit tests.
+`DONYA_ENABLE_WEBENGINE_TESTS` adds a GUI-dependent smoke test for the
+frontend loader selected at configure time. Production builds verify bundled
+Qt resources; builds with `DONYA_ENABLE_DEV_SERVER=ON` require the Vite server
+at `127.0.0.1:5173`. Both modes check bridge requests/events and reconnection
+after page reload. Leave the test off on builders without a usable Qt
+WebEngine display; CTest then runs only the native unit tests.
 
-The M1 tests cover versioned request parsing, malformed messages, required fields, unsupported versions, response/event serialization, request-ID preservation, system information, and advertised capabilities. Frontend tests cover not-ready behavior, handshake, response correlation, structured errors, timeouts, protocol mismatch, event delivery/session filtering, and connection cleanup.
+The native tests cover versioned request parsing, malformed messages, required
+fields, unsupported versions, response/event serialization, request-ID
+preservation, system information, advertised capabilities, PCM ring boundaries
+and concurrency, and generated WAV/FLAC/MP3/AAC/ALAC/Ogg decoding with resampled
+PCM output. Frontend tests cover not-ready behavior, handshake, response
+correlation, structured errors, timeouts, protocol mismatch, event
+delivery/session filtering, and connection cleanup.
 
 ## Manual Qt integration validation
 
@@ -32,4 +48,9 @@ Launch `build/Donya.app` and confirm that the page shows `connected`, native app
 
 For Vite integration, start `npm run dev`, launch an application built with `DONYA_ENABLE_DEV_SERVER=ON`, and confirm the same bridge behavior while editing a frontend file triggers hot reload. Production validation must launch the app with Vite stopped to verify bundled `qrc:` assets.
 
-Database, audio, metadata, playback, and large-library tests are future-milestone coverage and are not represented as implemented in M1.
+Playback through an actual system audio device is a manual integration check:
+load a supported local fixture, exercise play/pause/resume/seek/volume/stop,
+switch files, and verify device errors and clean shutdown. The current frontend
+does not add playback controls; M2 exposes the native service through the
+existing WebChannel protocol. Database, metadata, and large-library testing
+remain future-milestone work.

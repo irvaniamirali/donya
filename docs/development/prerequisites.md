@@ -7,8 +7,9 @@ The observed M1 development environment is Apple Silicon macOS with Apple Clang 
 - CMake
 - Ninja
 - A C++20 compiler
-- Qt 6.12 with Core, Gui, Widgets, WebEngineCore, WebEngineWidgets, and WebChannel
+- Qt 6.12 with Core, Gui, Widgets, WebEngineCore, WebEngineWidgets, WebChannel, and Multimedia
 - vcpkg with manifest mode
+- Python 3.10 or later available as `python3` for the pinned vcpkg Meson build tool
 - Node.js for the React and TypeScript frontend
 - Git
 - npm
@@ -21,4 +22,7 @@ The observed M1 development environment is Apple Silicon macOS with Apple Clang 
 - Audio fixtures for multiple codecs
 - CI and packaging tools for confirmed platforms
 
-For a native ARM64 build use the Qt `clang_64` SDK and vcpkg triplet `arm64-osx`. Set `QT_ROOT` and `VCPKG_ROOT` in the shell rather than embedding local paths in project files. Platform support is unresolved; do not infer release support from the development machine.
+For a native ARM64 build use the Qt `clang_64` SDK and vcpkg's
+`arm64-osx-dynamic` community triplet. Set `QT_ROOT` and `VCPKG_ROOT` in the
+shell rather than embedding local paths in project files. Platform support is
+unresolved; do not infer release support from the development machine.

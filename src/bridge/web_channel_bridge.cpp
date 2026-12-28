@@ -20,6 +20,8 @@ WebChannelBridge::WebChannelBridge(bool developmentMode, QObject* parent)
     : QObject(parent)
     , systemService_(developmentMode)
 {
+    connect(&audioService_, &services::AudioService::eventPublished,
+        this, &WebChannelBridge::publishEvent);
 }
 
 void WebChannelBridge::resetFrontendSession()
@@ -75,7 +77,9 @@ void WebChannelBridge::sendMessage(const QString& serializedRequest)
         return;
     }
 
-    const services::ServiceResult result = systemService_.handle(request);
+    const services::ServiceResult result = request.method.startsWith(QStringLiteral("audio."))
+        ? audioService_.handle(request)
+        : systemService_.handle(request);
     if (result.error) {
         spdlog::warn("Rejected WebChannel method code={}", result.error->code.toStdString());
         emit messageToFrontend(errorResponse(request.requestId, *result.error));

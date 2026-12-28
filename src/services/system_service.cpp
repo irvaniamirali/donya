@@ -51,11 +51,23 @@ ServiceResult SystemService::handle(const bridge::Request& request) const
                 {QStringLiteral("methods"), QJsonArray{
                     QStringLiteral("system.ping"),
                     QStringLiteral("system.getInfo"),
-                    QStringLiteral("system.getCapabilities")
+                    QStringLiteral("system.getCapabilities"),
+                    QStringLiteral("audio.load"),
+                    QStringLiteral("audio.play"),
+                    QStringLiteral("audio.pause"),
+                    QStringLiteral("audio.resume"),
+                    QStringLiteral("audio.stop"),
+                    QStringLiteral("audio.seek"),
+                    QStringLiteral("audio.setVolume"),
+                    QStringLiteral("audio.getState")
                 }},
                 {QStringLiteral("events"), QJsonArray{
                     QStringLiteral("system.statusChanged"),
-                    QStringLiteral("system.notification")
+                    QStringLiteral("system.notification"),
+                    QStringLiteral("audio.stateChanged"),
+                    QStringLiteral("audio.positionChanged"),
+                    QStringLiteral("audio.durationChanged"),
+                    QStringLiteral("audio.error")
                 }}
             },
             std::nullopt

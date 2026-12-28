@@ -3,6 +3,15 @@
   "version-string": "2.0.0",
   "dependencies": [
     "catch2",
+    {
+      "name": "ffmpeg",
+      "default-features": false,
+      "features": [
+        "avcodec",
+        "avformat",
+        "swresample"
+      ]
+    },
     "spdlog"
   ]
 }
