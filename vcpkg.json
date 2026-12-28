@@ -1,0 +1,8 @@
+{
+  "name": "donya",
+  "version-string": "2.0.0",
+  "dependencies": [
+    "catch2",
+    "spdlog"
+  ]
+}

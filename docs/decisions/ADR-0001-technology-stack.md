@@ -1,6 +1,6 @@
 # ADR-0001: C++20 and Qt 6 Native Foundation
 
-- **Status:** Proposed
+- **Status:** Accepted
 
 ## Context
 Donya requires local filesystem access, native playback orchestration, database integration, and desktop UI hosting.

@@ -1,28 +1,41 @@
 # Donya 2.0
 
-Donya is a local-first desktop music player. This repository is currently in the architecture and foundation phase for Donya 2.0; it does not contain a running application implementation.
+Donya is a local-first desktop music player in development. This repository now contains the M1 desktop foundation: a Qt 6.12 application hosting a React 19 frontend through Qt WebEngine, with a versioned Qt WebChannel bridge. Audio playback, library management, and persistence are not implemented in M1.
 
-## Documentation
+## Architecture
 
-- [Documentation index](docs/README.md)
-- [Product vision](docs/product/vision.md)
-- [Architecture overview](docs/architecture/overview.md)
-- [Development roadmap](docs/roadmap/milestones.md)
-- [Architecture decisions](docs/decisions/README.md)
+- C++20 and Qt 6.12 host the native application.
+- Qt WebEngine serves the React/TypeScript frontend from bundled Qt resources in production.
+- Qt WebChannel is the only frontend/native communication boundary.
+- Vite serves a loopback-only frontend for development.
+- CMake/Ninja build the application; vcpkg Manifest Mode supplies spdlog and Catch2.
 
-## Intended architecture
+See the [documentation index](docs/README.md), [architecture overview](docs/architecture/overview.md), [bridge protocol](docs/architecture/bridge.md), and [build instructions](docs/development/build.md).
 
-- React and TypeScript with Liquid Glass components
-- Qt 6 and Qt WebEngine
-- Qt WebChannel bridge
-- C++20 application and infrastructure services
-- FFmpeg decoding and a separately isolated audio output layer
-- TagLib metadata extraction
-- SQLite local persistence
-- CMake, Ninja, and vcpkg Manifest Mode
+## Quick build
 
-Platform support has not yet been decided and is not represented as a release commitment.
+Install the frontend dependencies and build its assets first:
+
+```sh
+cd frontend
+npm ci
+npm run build
+cd ..
+```
+
+Set `QT_ROOT` to the Qt 6.12.1 installation prefix and `VCPKG_ROOT` to the vcpkg checkout, then configure and build:
+
+```sh
+cmake -S . -B build -G Ninja \
+  -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" \
+  -DVCPKG_TARGET_TRIPLET=arm64-osx \
+  -DCMAKE_PREFIX_PATH="$QT_ROOT"
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+See [development/build.md](docs/development/build.md) for development-server and production workflows.
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+The application is licensed under the [MIT License](LICENSE). Third-party notices and distribution questions are documented in [dependencies](docs/development/dependencies.md).

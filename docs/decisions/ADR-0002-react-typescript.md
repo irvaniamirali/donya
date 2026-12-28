@@ -1,6 +1,6 @@
 # ADR-0002: React and TypeScript Frontend
 
-- **Status:** Proposed
+- **Status:** Accepted
 
 ## Context
 The UI is hosted in a native Qt web runtime and needs typed component and state boundaries.
