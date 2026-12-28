@@ -1,60 +1,27 @@
-# Donya
+# Donya 2.0
 
-Donya is a desktop music player for browsing and playing a local music library from folders on your device.
+Donya is a local-first desktop music player. This repository is currently in the architecture and foundation phase for Donya 2.0; it does not contain a running application implementation.
 
-## Screenshots
+## Documentation
 
-### Home
-![Home](screenshots/home.png)
+- [Documentation index](docs/README.md)
+- [Product vision](docs/product/vision.md)
+- [Architecture overview](docs/architecture/overview.md)
+- [Development roadmap](docs/roadmap/milestones.md)
+- [Architecture decisions](docs/decisions/README.md)
 
-### Albums
-![Albums](screenshots/albums.png)
+## Intended architecture
 
-### Player
-![Player](screenshots/player.png)
+- React and TypeScript with Liquid Glass components
+- Qt 6 and Qt WebEngine
+- Qt WebChannel bridge
+- C++20 application and infrastructure services
+- FFmpeg decoding and a separately isolated audio output layer
+- TagLib metadata extraction
+- SQLite local persistence
+- CMake, Ninja, and vcpkg Manifest Mode
 
-### Settings
-![Settings](screenshots/settings.png)
-
-## Features
-
-- Add one or more music folders and scan them into a local library.
-- Browse your tracks by Home, Albums, Artists, and Favorites.
-- Play music with queue, shuffle, repeat, and volume controls.
-- Manage favorite tracks and library sources in Settings.
-
-## Download
-
-[Download the latest release](https://github.com/irvaniamirali/donya/releases)
-
-## Development
-
-Install dependencies and run the app in development mode:
-
-```bash
-npm install
-npm run dev
-```
-
-To run the desktop app with Tauri:
-
-```bash
-npm run tauri dev
-```
-
-## Build
-
-Create a production build for the web frontend:
-
-```bash
-npm run build
-```
-
-To build the desktop application package:
-
-```bash
-npm run tauri build
-```
+Platform support has not yet been decided and is not represented as a release commitment.
 
 ## License
 

@@ -1,0 +1,45 @@
+# Donya 2.0 Documentation
+
+This documentation defines the target architecture for Donya 2.0. It describes a local-first desktop music player and is not an implementation status report.
+
+## Product
+
+- [Vision](product/vision.md)
+- [Requirements](product/requirements.md)
+- [Features](product/features.md)
+- [Non-goals](product/non-goals.md)
+
+## Architecture
+
+- [Overview](architecture/overview.md)
+- [Frontend](architecture/frontend.md)
+- [Backend](architecture/backend.md)
+- [Bridge](architecture/bridge.md)
+- [Audio engine](architecture/audio-engine.md)
+- [Database](architecture/database.md)
+- [Filesystem](architecture/filesystem.md)
+- [Concurrency](architecture/concurrency.md)
+
+## Roadmap
+
+- [Milestones](roadmap/milestones.md)
+- [Development plan](roadmap/development-plan.md)
+
+## Development
+
+- [Prerequisites](development/prerequisites.md)
+- [Build](development/build.md)
+- [Dependencies](development/dependencies.md)
+- [Testing](development/testing.md)
+- [Coding standards](development/coding-standards.md)
+
+## Performance and release
+
+- [Requirements](performance/requirements.md)
+- [Benchmarking](performance/benchmarking.md)
+- [Packaging](release/packaging.md)
+- [Distribution](release/distribution.md)
+
+## Decisions
+
+- [Decision index](decisions/README.md)

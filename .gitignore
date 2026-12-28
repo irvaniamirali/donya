@@ -1,27 +1,43 @@
-# Logs
-logs
+# Build outputs
+build/
+build-*/
+out/
+dist/
+cmake-build-*/
+.cache/
+
+# C++ / Qt
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.pdb
+moc_*.cpp
+qrc_*.cpp
+ui_*.h
+Makefile
+.qmake.stash
+
+# vcpkg
+vcpkg_installed/
+
+# Frontend
+node_modules/
+*.tsbuildinfo
+
+# Logs and local data
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
-node_modules
-dist
-dist-ssr
-*.local
-
-# Editor directories and files
-.vscode/*
-.vscode/
-!.vscode/extensions.json
-.idea
+logs/
+donya.sqlite
+donya.sqlite-*
 .DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
 
-.vite/
+# Editors
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
