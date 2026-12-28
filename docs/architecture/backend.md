@@ -2,7 +2,17 @@
 
 The C++20/Qt 6 backend owns application logic and native resources.
 
-## Suggested services
+## M1 implementation
+
+- `MainWindow`: owns the WebEngine host and native window.
+- `WebEngineHost`: owns the off-the-record profile, view, page, channel, and bridge lifecycle.
+- `WebChannelBridge`: validates and dispatches versioned JSON requests.
+- `SystemService`: returns actual application, build, Qt, and capability information.
+- `Logging`: routes Qt messages to spdlog.
+
+The bridge is the only frontend-facing application object. The service layer has no WebEngine or React dependency.
+
+## Future services
 
 - `LibraryService`: directory selection and reconciliation.
 - `ScanService`: background scanning and file discovery.
@@ -15,7 +25,7 @@ The C++20/Qt 6 backend owns application logic and native resources.
 
 ## Dependency direction
 
-Presentation depends on the bridge. Application services depend on domain types and infrastructure interfaces. Infrastructure implementations depend on external libraries and platform APIs. Domain code must not depend on Qt WebEngine or React.
+Presentation depends on the bridge. Application services depend on domain types and infrastructure interfaces. Infrastructure implementations depend on external libraries and platform APIs. Domain code must not depend on Qt WebEngine or React. M1's bridge protocol and system service are independently testable without launching WebEngine.
 
 ## Error handling
 

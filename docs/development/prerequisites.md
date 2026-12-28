@@ -1,16 +1,18 @@
 # Development Prerequisites
 
-The exact supported tool versions must be recorded during M0/M1 implementation setup.
+The observed M1 development environment is Apple Silicon macOS with Apple Clang and Qt 6.12.1. This records a development setup, not an approved release-platform matrix.
 
 ## Required
 
 - CMake
 - Ninja
 - A C++20 compiler
-- Qt 6
+- Qt 6.12 with Core, Gui, Widgets, WebEngineCore, WebEngineWidgets, and WebChannel
 - vcpkg with manifest mode
 - Node.js for the React and TypeScript frontend
 - Git
+- npm
+- Liquid Glass registry access during component setup only; normal builds use the copied source and lockfiles
 
 ## Recommended
 
@@ -19,4 +21,4 @@ The exact supported tool versions must be recorded during M0/M1 implementation s
 - Audio fixtures for multiple codecs
 - CI and packaging tools for confirmed platforms
 
-Platform support is unresolved. Do not assume macOS, Windows, or Linux as release targets until project ownership confirms them.
+For a native ARM64 build use the Qt `clang_64` SDK and vcpkg triplet `arm64-osx`. Set `QT_ROOT` and `VCPKG_ROOT` in the shell rather than embedding local paths in project files. Platform support is unresolved; do not infer release support from the development machine.

@@ -4,55 +4,57 @@ Donya 2.0 separates UI, native application services, and media infrastructure.
 
 ```mermaid
 flowchart LR
-    UI[React + TypeScript] --> LG[Liquid Glass Components]
+    UI[React 19 + TypeScript] --> LG[Liquid Glass GlassButton]
     LG --> WE[Qt WebEngine]
     WE --> WC[Qt WebChannel Bridge]
-    WC --> APP[C++ Application Services]
-    APP --> AUDIO[Audio Engine]
-    APP --> LIB[Library Service]
-    APP --> DB[(SQLite)]
-    LIB --> FS[Qt Filesystem]
-    LIB --> META[TagLib]
-    AUDIO --> FF[FFmpeg]
-    AUDIO --> OUT[Audio Output]
+    WC --> APP[SystemService]
+    APP --> LOG[spdlog]
+    WE --> ASSETS[Bundled qrc frontend assets]
+    APP -. future M2 .-> AUDIO[Audio Engine]
+    APP -. future M3 .-> DB[(SQLite)]
+    APP -. future M3 .-> META[TagLib]
 ```
+
+The frontend is served by Vite at `127.0.0.1:5173` in an explicitly enabled development build. Production builds load the generated Vite assets from Qt resources and do not require a web server.
 
 ## Responsibilities
 
 ### Presentation
-React, TypeScript, and Liquid Glass render state and handle user interaction. The frontend contains UI state only and never accesses the filesystem or native databases directly.
+React 19, TypeScript, Tailwind CSS v4, and the copied Liquid Glass button render the M1 bridge test surface. The frontend contains presentation state only and never accesses the filesystem or native databases directly.
 
 ### Bridge
-Qt WebChannel exposes a small versioned API. It translates application requests and events across the JavaScript/native boundary.
+Qt WebChannel exposes a single versioned JSON endpoint. It translates request, response, and event envelopes across the JavaScript/native boundary.
 
 ### Application
-C++ services coordinate commands, workflows, library reconciliation, queue state, and playback state.
+C++ `SystemService` supplies runtime information and currently supported capabilities. No audio, library, database, or playback service is advertised.
 
 ### Domain
 The domain model consists of tracks, albums, artists, playlists, queues, playback state, and library sources.
 
 ### Infrastructure
-SQLite, Qt filesystem APIs, TagLib, artwork storage, FFmpeg, logging, and platform services are isolated behind application interfaces.
+The M1 infrastructure consists of Qt WebEngine/WebChannel, Qt resources, and spdlog. FFmpeg, TagLib, SQLite, and audio output remain future-milestone dependencies.
 
 ## Startup and shutdown
 
 ```mermaid
 sequenceDiagram
-    participant Host as Qt Host
-    participant Services as C++ Services
-    participant DB as SQLite
-    participant UI as React UI
-    Host->>Services: Initialize
-    Services->>DB: Open and migrate
-    Services->>Services: Restore library/playback state
-    Services->>UI: Expose bridge
-    UI->>Services: Initial state request
-    Services-->>UI: State and capabilities
-    UI-->>Services: Ready
-    Host->>Services: Shutdown
-    Services->>Services: Cancel background work
-    Services->>Services: Stop playback
-    Services->>DB: Commit and close
+    participant App as QApplication
+    participant Window as MainWindow
+    participant Web as WebEngineHost
+    participant Bridge as WebChannelBridge
+    participant UI as React
+    App->>App: Initialize logging and identity
+    App->>Window: Construct main window
+    Window->>Web: Construct view, profile, page
+    Web->>Bridge: Register one bridge object
+    Web->>UI: Load Vite URL or qrc:/index.html
+    UI->>Bridge: Initialize Qt WebChannel and frontendReady
+    Bridge-->>UI: Correlated ready response and events
+    UI->>Bridge: system.ping / getInfo / getCapabilities
+    Bridge-->>UI: Versioned responses
+    App->>Web: Shutdown and stop loading
+    Web->>Web: Detach channel, destroy page before profile
+    App->>App: Flush logging and exit
 ```
 
-Startup must remain controlled and observable. Database failures are reported rather than silently replacing an existing library.
+The profile and its request interceptor outlive the page. The channel and bridge are page-owned; shutdown detaches the channel and destroys the page before the profile.

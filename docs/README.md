@@ -1,6 +1,6 @@
 # Donya 2.0 Documentation
 
-This documentation defines the target architecture for Donya 2.0. It describes a local-first desktop music player and is not an implementation status report.
+This documentation records the target architecture and current implementation. M1 establishes the Qt desktop host, React frontend, and WebChannel bridge; later milestone functionality is not implemented unless stated explicitly.
 
 ## Product
 
